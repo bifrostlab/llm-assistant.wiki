@@ -25,3 +25,24 @@ flowchart LR
   end
   A & R  -. websocket .-> Discord
 ```
+
+# Infrastructure Overview
+
+```mermaid
+---
+title: Hyperstack
+---
+classDiagram
+  VM <--> ModelVolume1
+  VM <--> ModelVolume2
+  VM: +vCPUs 16
+  VM: +RAM 59.5GB
+  VM: +Disk 425GB
+  VM: +OS Ubuntu Server 22.04 LTS
+  VM: +GPU(RTX-A6000)
+  VM: +GPUMEM(48GB GDDR6)
+  VM: +GPUIO(768 GB/s)
+
+  ModelVolume1: +Disk 1GB-1TB
+  ModelVolume2: +Disk 1GB-1TB
+```
