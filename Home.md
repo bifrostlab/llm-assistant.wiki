@@ -64,6 +64,6 @@ mindmap
     AI Team
        Test performance of new AI models
        Construct prompts for bots
-       Provide AI model download link
+       Choose AI models
        Publish AI models benchmark
 ```
