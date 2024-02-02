@@ -46,3 +46,24 @@ classDiagram
   ModelVolume1: +Disk 1GB-1TB
   ModelVolume2: +Disk 1GB-1TB
 ```
+
+# Workflow Overview
+
+```mermaid
+mindmap
+  root((Github Board))
+    System Team
+       Deploy docker images
+       Build pipeline to retrieve AI model
+       Automate installation
+       Setup Github CI
+    Dev Team
+       Write Discord bot
+       Write tests
+       Build & Package Discord bot in Docker image
+    AI Team
+       Test performance of new AI models
+       Construct prompts for bots
+       Provide AI model download link
+       Publish AI models benchmark
+```
