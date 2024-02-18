@@ -1,50 +1,53 @@
 The current design of this bot provides 2 command function on Discord.
 
-1. `/askllm <query(required):the question to ask the LLM, similar to chatGPT> <model(optional):selectable model available>`: Submit the question directly to the LLM backend.
+1. `/ask <model(optional):selectable model available> <prompt(required):the prompt to send>`: Submit the question directly to the LLM backend.
 2. `/reviewresume <url(required):link to the chat>` Fetch the attached PDF in the linked chat and feed to LLM backend to review. Will require the use of PDF parser. This command could also be a context command.
 
-# Component Overview
+# High Level Components Diagram
 
-## Option 1
-
-```mermaid
-flowchart LR
-  subgraph docker
-    Ollama <-- API --> monolithbot
-    Ollama <--> B[NVIDIA Container Toolkit]
-  end
-  monolithbot -. websocket .-> Discord
-```
-
-## Option 2
-```mermaid
-flowchart LR
-  subgraph docker
-    Ollama <-- API --> A[askllm bot] & R[resumereview bot]
-    Ollama <--> B[NVIDIA Container Toolkit]
-  end
-  A & R  -. websocket .-> Discord
-```
-
-# Infrastructure Overview
+This component diagram will be updated as the project matures.
 
 ```mermaid
 ---
-title: Hyperstack
+title: LLM Assistant High Level Components Diagram
 ---
-classDiagram
-  VM <--> ModelVolume1
-  VM <--> ModelVolume2
-  VM: +vCPUs 16
-  VM: +RAM 59.5GB
-  VM: +Disk 425GB
-  VM: +OS Ubuntu Server 22.04 LTS
-  VM: +GPU(RTX-A6000)
-  VM: +GPUMEM(48GB GDDR6)
-  VM: +GPUIO(768 GB/s)
+graph LR
+  subgraph gpu1["💻 GPU-01"]
+    direction TB
+    subgraph docker1["🐋 docker"]
+      direction TB
+      ollama <--> B[NVIDIA Container Toolkit]
+    end
+    model["💾 /mnt/models"] -. mount .-> ollama
+  end
+  subgraph bastion["💻 BASTION"]
+    direction TB
+    subgraph docker2["🐋 docker"]
+      subgraph llm["🤖 llm-assistant"]
+        direction LR
+        subgraph main.py
+          direction TB
+          ca("command_ask()")
+          cr("command_review()")
+        end
+        subgraph backend.py
+          direction TB
+          oai("litellm_openai()")
+          llama("litellm_ollama()")
+        end
+      end
+    end
+  end
+  devops(("🤓 DevOps"))
+  discord(("👪 Discord"))
+  openai(("🧠 OpenAI API"))
 
-  ModelVolume1: +Disk 1GB-1TB
-  ModelVolume2: +Disk 1GB-1TB
+  ca -. "model:gpt3.5|gpt4" .-> oai
+  ca -. "model:llama2|minstral|others" .-> llama
+  llama -. API .-> ollama
+  oai -. API .-> openai
+  devops -- deploys --> docker1 & docker2
+  discord <-. websocket .-> main.py
 ```
 
 # Workflow Overview
